@@ -1,25 +1,71 @@
-import { Head } from '@inertiajs/react';
-import { PlaceholderPattern } from '@/components/ui/placeholder-pattern';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
+import { useRole } from '@/hooks/use-role';
 import { dashboard } from '@/routes';
 
-export default function Dashboard() {
+type Props = { jumlahSensor: number; jumlahLaporan: number };
+
+export default function Dashboard({ jumlahSensor, jumlahLaporan }: Props) {
+    const role = useRole();
+    const { auth } = usePage().props as unknown as {
+        auth: { user: { name: string } };
+    };
+    const admin = role === 'admin';
+
     return (
         <>
             <Head title="Dashboard" />
-            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
-                <div className="grid auto-rows-min gap-4 md:grid-cols-3">
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
+            <div className="flex flex-col gap-4 p-4">
+                <div className="space-y-1">
+                    <h1 className="text-xl font-semibold">
+                        {admin ? 'Dashboard Admin' : 'Dashboard Petani'}
+                    </h1>
+                    <p className="text-muted-foreground flex items-center gap-2 text-sm">
+                        Selamat datang, {auth.user.name}
+                        <Badge variant="secondary">{role}</Badge>
+                    </p>
                 </div>
-                <div className="relative min-h-[100vh] flex-1 overflow-hidden rounded-xl border border-sidebar-border/70 md:min-h-min dark:border-sidebar-border">
-                    <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <Card>
+                        <CardHeader>
+                            <CardDescription>
+                                {admin ? 'Jumlah Sensor Terdaftar' : 'Sensor Tersedia'}
+                            </CardDescription>
+                            <CardTitle className="text-4xl">{jumlahSensor}</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <Button asChild variant="outline" size="sm">
+                                <Link href="/sensor">
+                                    {admin ? 'Kelola Sensor' : 'Lihat Sensor'}
+                                </Link>
+                            </Button>
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader>
+                            <CardDescription>
+                                {admin ? 'Jumlah Laporan Masuk' : 'Laporan Saya'}
+                            </CardDescription>
+                            <CardTitle className="text-4xl">{jumlahLaporan}</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <Button asChild variant="outline" size="sm">
+                                <Link href="/laporan">
+                                    {admin ? 'Lihat Semua Laporan' : 'Kirim / Kelola Laporan'}
+                                </Link>
+                            </Button>
+                        </CardContent>
+                    </Card>
                 </div>
             </div>
         </>

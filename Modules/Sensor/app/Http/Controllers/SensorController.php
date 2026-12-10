@@ -3,54 +3,68 @@
 namespace Modules\Sensor\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+use Modules\Sensor\Http\Requests\SensorRequest;
+use Modules\Sensor\Models\Sensor;
 
 class SensorController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request): Response
     {
-        return view('sensor::index');
+        $search = trim((string) $request->query('search', ''));
+
+        $sensors = Sensor::query()
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('nama_sensor', 'like', "%{$search}%")
+                        ->orWhere('jenis_sensor', 'like', "%{$search}%")
+                        ->orWhere('lokasi_lahan', 'like', "%{$search}%");
+                });
+            })
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return Inertia::render('Sensor::index', [
+            'sensors' => $sensors,
+            'filters' => ['search' => $search],
+        ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function create(): Response
     {
-        return view('sensor::create');
+        return Inertia::render('Sensor::create', ['jenisOptions' => Sensor::JENIS]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request) {}
-
-    /**
-     * Show the specified resource.
-     */
-    public function show($id)
+    public function store(SensorRequest $request): RedirectResponse
     {
-        return view('sensor::show');
+        Sensor::create($request->validated());
+
+        return redirect('/sensor');
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit($id)
+    public function edit(Sensor $sensor): Response
     {
-        return view('sensor::edit');
+        return Inertia::render('Sensor::edit', [
+            'sensor' => $sensor,
+            'jenisOptions' => Sensor::JENIS,
+        ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, $id) {}
+    public function update(SensorRequest $request, Sensor $sensor): RedirectResponse
+    {
+        $sensor->update($request->validated());
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy($id) {}
+        return redirect('/sensor');
+    }
+
+    public function destroy(Sensor $sensor): RedirectResponse
+    {
+        $sensor->delete();
+
+        return redirect('/sensor');
+    }
 }
